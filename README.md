@@ -22,6 +22,10 @@ small tool for Selat Bestari Logistics (fictional forwarder, Port Klang) that an
 
 **demo video:** see [Demo video](#demo-video) below
 
+https://github.com/user-attachments/assets/02b9ba26-9a4a-4c94-afb5-5ab33c8cb194
+
+
+
 ## Problem
 
 customers and sales keep asking why a box is held / delayed / not shipped, and why they got demurrage & detention. right now an ops exec opens the job system, customs portal, permit status, shipping line emails, scanned pdfs and the excel tracker one by one and answers from memory of the SOPs. takes 30-45 min per question and the answer is often wrong or not consistent (tracker remarks are vague like "delay - pls chase").

@@ -1,0 +1,6 @@
+{% extends "base.html" %}{% block body %}
+<div class="card"><b>Filter:</b> {% for s in ['Pending review','Manual reply needed','Approved','Sent','Rejected','Closed'] %}<a href="/tickets?status={{s}}">{{s}}</a> · {% endfor %}<a href="/tickets">all</a>
+{% if me.role=='ops' %}<span class="muted"> (you see tickets assigned to you and unassigned ones)</span>{% endif %}</div>
+<div class="card"><table><tr><th>#</th><th>Status</th><th>Received</th><th>Message (masked)</th><th>Job</th><th>Handler</th></tr>
+{% for t in rows %}<tr><td><a href="/ticket/{{t.id}}">#{{t.id}}</a></td><td><span class="st">{{t.status}}</span>{% if t.id in over %} <span class="over">overdue</span>{% endif %}</td><td>{{t.received_at}}</td><td>{{t.msg[:90]}}</td><td>{{t.job or '-'}}</td><td>{{names.get(t.assigned_to,'-')}}</td></tr>{% endfor %}
+</table></div>{% endblock %}

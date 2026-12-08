@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block body %}
+<div class="card"><h3>Tickets by status</h3>{% for k,v in st.items() %}<a href="/tickets?status={{k}}"><span class="st">{{k}}: {{v}}</span></a> {% endfor %}</div>
+<div class="grid"><div class="card"><h4>Overdue (waiting over {{remind_min}} min)</h4><table>{% for t in over %}<tr><td><a href="/ticket/{{t.id}}">#{{t.id}}</a></td><td>{{t.status}}</td><td>{{names.get(t.assigned_to,'-')}}</td><td>since {{t.pending_since}}</td></tr>{% else %}<tr><td>none</td></tr>{% endfor %}</table></div>
+<div class="card"><h4>Response time (message → reply sent)</h4><p>{{rt.n}} replies · average {{'%.1f'|format(rt.avg)}} min · median {{'%.1f'|format(rt.median)}} min</p>
+<h4>Common causes in tickets</h4><table>{% for k,v in causes %}<tr><td>{{k}}</td><td>{{v}}</td></tr>{% endfor %}</table>
+<h4>Common causes across all jobs</h4><table>{% for k,v in jobs %}<tr><td>{{k}}</td><td>{{v}}</td></tr>{% endfor %}</table></div></div>
+<div class="card"><h4>Who approved what</h4><table><tr><th>Ticket</th><th>Approved by</th><th>When</th><th>Edited?</th><th>Status</th></tr>{% for t in appr %}<tr><td><a href="/ticket/{{t.id}}">#{{t.id}}</a></td><td>{{names.get(t.approved_by)}}</td><td>{{t.approved_at}}</td><td>{{'yes' if t.edited else 'no'}}</td><td>{{t.status}}</td></tr>{% endfor %}</table></div>
+{% endblock %}

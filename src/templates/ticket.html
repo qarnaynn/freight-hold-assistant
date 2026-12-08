@@ -1,0 +1,25 @@
+{% extends "base.html" %}{% block body %}
+<div class="card"><h3>Ticket #{{t.id}} <span class="st">{{t.status}}</span>{% if over %} <span class="over">overdue</span>{% endif %}</h3>
+<p><b>Customer message</b> (chat {{t.chat_id}}, {{'linked to ' ~ unmask('[CUST_' ~ link.party_id ~ ']') if link else 'NOT linked to any customer'}}, {{t.received_at}}):</p><pre>{{raw}}</pre>
+<p class="muted">Job: {{t.job or '-'}} · intent: {{t.intent or '-'}} · handler: {{names.get(t.assigned_to,'-')}} · prompt {{t.prompt_version or '-'}} · trace {{t.trace_id or '-'}}</p>
+{% if t.reason %}<div class="flash"><b>{{'Why manual' if t.status=='Manual reply needed' else 'Reviewer note'}}:</b> {{t.reason}}</div>{% endif %}
+{% if t.status in ('Pending review','Manual reply needed') %}
+<form method="post" action="/ticket/{{t.id}}/approve"><input type="hidden" name="csrf" value="{{csrf}}">
+<p><b>{{'Draft reply - edit if needed, then approve' if t.draft else 'No draft. Write the reply yourself'}}</b></p>
+<textarea name="text">{{unmask(t.draft) if t.draft else ''}}</textarea><p><button>Approve and send</button></p></form>
+<form method="post" action="/ticket/{{t.id}}/reject"><input type="hidden" name="csrf" value="{{csrf}}"><input name="why" placeholder="reason for rejecting" size="50"> <button class="alt">Reject</button></form>
+{% else %}
+{% if t.final %}<p><b>Approved reply</b> by {{names.get(t.approved_by)}} at {{t.approved_at}}{% if t.edited %} (edited){% endif %}:</p><pre>{{t.final}}</pre>{% endif %}
+{% if t.diff %}<details><summary>Changes made to the draft</summary><pre>{{t.diff}}</pre></details>{% endif %}
+{% if t.sent_at %}<p>Sent to Telegram at {{t.sent_at}}.</p>{% endif %}{% if t.send_error %}<div class="flash">Send error: {{t.send_error}}</div><form method="post" action="/ticket/{{t.id}}/retry"><input type="hidden" name="csrf" value="{{csrf}}"><button>Retry send</button></form>{% endif %}
+{% if t.rejected_reason %}<p>Rejected: {{t.rejected_reason}}</p>{% endif %}
+{% if t.status in ('Sent','Rejected') %}<form method="post" action="/ticket/{{t.id}}/close"><input type="hidden" name="csrf" value="{{csrf}}"><button class="alt">Close ticket</button></form>{% endif %}
+{% endif %}
+{% if me.role=='supervisor' %}<form method="post" action="/ticket/{{t.id}}/assign"><input type="hidden" name="csrf" value="{{csrf}}">Reassign to <select name="user">{% for u in ops %}<option value="{{u.id}}">{{u.name}} ({{u.role}})</option>{% endfor %}</select> <button class="alt">Reassign</button></form>{% endif %}
+</div>
+{% if src.cited or src.retrieved %}<div class="card"><h4>Sources</h4>
+{% for h in src.retrieved %}<p><span class="cite">{{h.key}}</span> {% if h in src.cited %}<b>cited</b>{% endif %} <a href="{{h.link}}" target="_blank">{{h.cite}}</a> {% if h.kind=='case' %}<span class="muted">(closed case: history, not a rule){% if h.flags %} · {{h.flags}}{% endif %}</span>{% endif %}<br><span class="muted">{{h.text[:300]}}</span></p>{% endfor %}
+</div>{% endif %}
+{% include "analysis.html" %}
+<div class="card"><h4>Audit trail</h4><table>{% for r in trail %}<tr><td>{{r.at}}</td><td>{{r.who}}</td><td>{{r.action}}</td><td class="muted">{{r.detail}}</td></tr>{% endfor %}</table></div>
+{% endblock %}

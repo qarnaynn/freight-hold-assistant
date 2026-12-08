@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% block body %}
+<div class="card"><h3>Staff chatbot</h3><p class="muted">Read-only. Ask about procedures and closed cases (answers cite document, section and page), about tickets ("what is overdue?", "status of ticket #3") or a job / B/L / container. It cannot approve or send anything.</p>
+<div id="log"></div>
+<form id="f"><input name="q" id="q" size="90" placeholder="e.g. who pays D&D during a customs examination?" autofocus> <button>Ask</button></form></div>
+<script>
+const csrf="{{csrf}}";
+function esc(s){return s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+document.getElementById('f').onsubmit=async e=>{e.preventDefault();const q=document.getElementById('q').value;if(!q)return;
+const fd=new FormData();fd.append('q',q);fd.append('csrf',csrf);
+const log=document.getElementById('log');log.insertAdjacentHTML('beforeend','<p><b>You:</b> '+esc(q)+'</p>');
+const r=await fetch('/chat',{method:'POST',body:fd});const d=await r.json();
+let h='<div class="card"><pre>'+esc(d.answer)+'</pre>';(d.citations||[]).forEach(c=>{h+='<p><span class="cite">'+esc(c.key)+'</span> <a target="_blank" href="'+c.link+'">'+esc(c.cite)+'</a>'+(c.kind=='case'?' <span class="muted">(history, not a rule'+(c.flags?' · '+esc(c.flags):'')+')</span>':'')+'</p>'});
+(d.links||[]).forEach(l=>{h+='<a href="'+l+'">'+l+'</a> '});if(d.mode)h+='<p class="muted">mode: '+d.mode+(d.version?' · prompt v'+d.version:'')+(d.trace?' · trace '+d.trace:'')+'</p>';
+log.insertAdjacentHTML('beforeend',h+'</div>');document.getElementById('q').value=''}
+</script>{% endblock %}

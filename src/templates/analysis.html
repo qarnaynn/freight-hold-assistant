@@ -1,0 +1,16 @@
+{% if a %}
+<div class="card"><h3>{{a.job}} · {{a.dir}} · B/L {{a.bl}} · {{unmask(a.customer)}} · legacy status {{a.legacy_status}}</h3>
+{% if a.primary %}<p><b>Most likely cause:</b> {{a.primary.label}}<br><b>Responsible party:</b> {{a.primary.party}}<br><b>Procedure:</b> {{a.primary.sop}} · evidence score {{a.primary.score}}</p>
+{% else %}<p class="over">Not enough evidence to state a cause. Do not guess.</p>{% endif %}
+{% if a.others %}<p class="muted">Other causes seen: {% for o in a.others %}{{o.label}} ({{o.score}}){% if not loop.last %}; {% endif %}{% endfor %}</p>{% endif %}
+{% for x in a.conflicts %}<div class="flash">{{x}}</div>{% endfor %}{% for x in a.missing %}<div class="flash">{{x}}</div>{% endfor %}
+</div>
+<div class="grid"><div class="card"><h4>Evidence</h4><table>{% for e in a.evidence %}<tr><td>{{e.cause or 'status'}}</td><td>{{unmask(e.text)}}</td><td class="muted">{{e.ref}} {{e.date or ''}}</td></tr>{% endfor %}</table></div>
+<div class="card"><h4>Timeline</h4><table>{% for t in a.timeline %}<tr><td>{{t.date or ''}}</td><td>{{unmask(t.event)}}</td><td class="muted">{{t.src}}</td></tr>{% endfor %}</table></div></div>
+{% if a.mismatches %}<div class="card"><h4>Document mismatches (SOP-IMP-07 v3)</h4><table>{% for m in a.mismatches %}<tr><td>{{m.field}}</td><td>{{m.a_doc}}: <b>{{unmask(m.a_val)}}</b></td><td>{{m.b_doc}}: <b>{{unmask(m.b_val)}}</b></td><td class="muted">{{m.note}}</td></tr>{% endfor %}</table></div>{% endif %}
+{% if a.dd.ok %}<div class="card"><h4>D&D (calculated in code)</h4><p class="muted">{{a.dd.basis}} · {{a.dd.carrier}} · free {{a.dd.free_days}} days · {{a.dd.source}}</p>
+<table><tr><th>Container</th><th>Period</th><th>Used</th><th>Over free</th><th>Amount</th><th>By cause / party</th></tr>
+{% for x in a.dd.containers %}<tr><td>{{x.cntr}} ({{x.size}}')</td><td>{{x.start or ''}} → {{x.end or ''}}{% if x.running %} (still running){% endif %}{{x.note or ''}}</td><td>{{x.days_used or ''}}</td><td>{{x.chargeable}}</td><td>RM{{'%.2f'|format(x.amount)}}<br><span class="muted">{{x.calc or ''}}</span></td>
+<td>{% for s in x.split %}{{s.cause}}: {{s.days}}d RM{{'%.2f'|format(s.amount)}} · {{s.party}}<br>{% endfor %}</td></tr>{% endfor %}
+<tr><td colspan="4"><b>Total calculated</b></td><td><b>RM{{'%.2f'|format(a.dd.total)}}</b></td><td>Billed in legacy system RM{{'%.2f'|format(a.dd.billed_legacy)}} (difference {{a.dd.difference}})</td></tr></table></div>{% endif %}
+{% endif %}

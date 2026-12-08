@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block body %}
+<div class="card"><form>Job, B/L or container number: <input name="q" value="{{q}}" size="30"> <button>Look up</button></form></div>
+{% if q and not a %}<div class="card">No job found for that reference.</div>{% endif %}
+{% include "analysis.html" %}
+{% endblock %}
